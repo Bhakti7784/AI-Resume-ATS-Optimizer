@@ -1,0 +1,245 @@
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    ListFlowable,
+    ListItem
+)
+from reportlab.lib.units import inch
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import os
+from datetime import datetime
+
+# Register font (optional)
+try:
+    pdfmetrics.registerFont(TTFont("Arial", "arial.ttf"))
+    FONT = "Arial"
+except:
+    FONT = "Helvetica"
+
+
+def bullet_list(items):
+    if not items:
+        return Paragraph("None", styles["BodyText"])
+
+    flow = []
+
+    for item in items:
+        flow.append(
+            ListItem(
+                Paragraph(item, styles["BodyText"])
+            )
+        )
+
+    return ListFlowable(
+        flow,
+        bulletType="bullet",
+        start="circle"
+    )
+
+
+styles = getSampleStyleSheet()
+
+styles["Title"].fontName = FONT
+styles["Heading1"].fontName = FONT
+styles["BodyText"].fontName = FONT
+
+
+def generate_pdf(data, filepath):
+
+    doc = SimpleDocTemplate(
+        filepath,
+        rightMargin=35,
+        leftMargin=35,
+        topMargin=40,
+        bottomMargin=40
+    )
+
+    story = []
+
+    # ----------------------------
+    # Title
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='darkblue'><b>AI Resume ATS Optimizer</b></font>",
+            styles["Title"]
+        )
+    )
+
+    story.append(
+        Paragraph(
+            "Professional Resume Analysis Report",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(Spacer(1, 0.25 * inch))
+
+    story.append(
+        Paragraph(
+            f"<b>Generated:</b> {datetime.now().strftime('%d %B %Y %I:%M %p')}",
+            styles["BodyText"]
+        )
+    )
+
+    story.append(Spacer(1, 0.25 * inch))
+
+    # ----------------------------
+    # ATS Score
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='green'><b>ATS Score</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        Paragraph(
+            f"<font size=20><b>{data.get('ats_score',0)}%</b></font>",
+            styles["BodyText"]
+        )
+    )
+
+    story.append(Spacer(1, 0.25 * inch))
+
+    # ----------------------------
+    # Summary
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='blue'><b>Resume Summary</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        Paragraph(
+            data.get("summary", ""),
+            styles["BodyText"]
+        )
+    )
+
+    story.append(Spacer(1, 0.2 * inch))
+
+    # ----------------------------
+    # Matching Skills
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='green'><b>Matching Skills</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        bullet_list(data.get("matching_skills", []))
+    )
+
+    story.append(Spacer(1, 0.2 * inch))
+
+    # ----------------------------
+    # Missing Skills
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='red'><b>Missing Skills</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        bullet_list(data.get("missing_skills", []))
+    )
+
+    story.append(Spacer(1, 0.2 * inch))
+
+    # ----------------------------
+    # Strengths
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='darkblue'><b>Strengths</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        bullet_list(data.get("strengths", []))
+    )
+
+    story.append(Spacer(1, 0.2 * inch))
+
+    # ----------------------------
+    # Weaknesses
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='orange'><b>Weaknesses</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        bullet_list(data.get("weaknesses", []))
+    )
+
+    story.append(Spacer(1, 0.2 * inch))
+
+    # ----------------------------
+    # Suggestions
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='purple'><b>AI Suggestions</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        bullet_list(data.get("suggestions", []))
+    )
+
+    story.append(Spacer(1, 0.2 * inch))
+
+    # ----------------------------
+    # Improved Resume
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='darkgreen'><b>AI Resume Rewrite</b></font>",
+            styles["Heading2"]
+        )
+    )
+
+    story.append(
+        bullet_list(data.get("improved_resume", []))
+    )
+
+    story.append(Spacer(1, 0.35 * inch))
+
+    # ----------------------------
+    # Footer
+    # ----------------------------
+
+    story.append(
+        Paragraph(
+            "<font color='grey'><i>Generated by AI Resume ATS Optimizer using Google Gemini AI</i></font>",
+            styles["BodyText"]
+        )
+    )
+
+    doc.build(story)

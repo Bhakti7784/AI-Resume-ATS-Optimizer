@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+.env
+
+uploads/*
+!uploads/.gitkeep
+
+ATS_Report.pdf
+
+.vscode/
+
+*.log
